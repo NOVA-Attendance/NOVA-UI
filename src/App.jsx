@@ -26,18 +26,58 @@
 // Last Updated: October 2025
 // ============================================================================
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Box, CircularProgress } from "@mui/material";
 import AppTheme from "./theme/AppTheme.jsx";
 import AppLayout from "./layout/AppLayout.jsx";
+import Login from "./pages/Login.jsx";
+import Register from "./pages/Register.jsx";
 import Home from "./pages/Home.jsx";
 import Analytics from "./pages/Analytics.jsx";
 import UserManagement from "./pages/UserManagement.jsx";
 import TapMonitor from "./pages/TapMonitor.jsx";
 import { TapMonitorProvider } from "./context/TapMonitorContext.jsx";
+import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 
-export default function App() {
+function AppContent() {
+  const { isAuthenticated, loading } = useAuth();
   const [currentPage, setCurrentPage] = useState("Home");
+  const [showRegister, setShowRegister] = useState(false);
 
+  // Handle hash routing for login/register
+  useEffect(() => {
+    const handleHashChange = () => {
+      if (window.location.hash === "#register") {
+        setShowRegister(true);
+      } else if (window.location.hash === "#login") {
+        setShowRegister(false);
+      }
+    };
+    handleHashChange();
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, []);
+
+  // Show login/register if not authenticated
+  if (!loading && !isAuthenticated) {
+    // Ensure we show login page (not register) unless hash says otherwise
+    if (showRegister) {
+      return <Register />;
+    }
+    // Always show login if not authenticated
+    return <Login />;
+  }
+
+  // Show loading while checking auth
+  if (loading) {
+    return (
+      <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh" }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  // Show main app if authenticated
   const renderPage = () => {
     switch (currentPage) {
       case "Home":
@@ -54,12 +94,20 @@ export default function App() {
   };
 
   return (
+    <TapMonitorProvider>
+      <AppLayout currentPage={currentPage} setCurrentPage={setCurrentPage}>
+        {renderPage()}
+      </AppLayout>
+    </TapMonitorProvider>
+  );
+}
+
+export default function App() {
+  return (
     <AppTheme>
-      <TapMonitorProvider>
-        <AppLayout currentPage={currentPage} setCurrentPage={setCurrentPage}>
-          {renderPage()}
-        </AppLayout>
-      </TapMonitorProvider>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
     </AppTheme>
   );
 }

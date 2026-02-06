@@ -34,6 +34,7 @@ import {
 import HomeIcon from "@mui/icons-material/Home";
 import BarChartIcon from "@mui/icons-material/BarChart";
 import PersonIcon from "@mui/icons-material/Person";
+import ClassIcon from "@mui/icons-material/Class";
 import QrCodeScannerIcon from "@mui/icons-material/QrCodeScanner";
 
 // ---------- Drawer width (synchronized with AppNavbar and AppLayout) ----------

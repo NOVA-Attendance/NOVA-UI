@@ -11,88 +11,60 @@
 // ============================================================================
 
 import { createContext, useContext, useState, useEffect, useMemo } from "react";
-
-// Import team member photos
-import chrisPhoto from "../assets/chrisPhoto.png";
-import denzelPhoto from "../assets/denzelPhoto.png";
-import farisPhoto from "../assets/farisPhoto.png";
-import eknoorPhoto from "../assets/eknoorPhoto.png";
-import mananPhoto from "../assets/mananPhoto.png";
+import { attendanceAPI } from "../services/api";
 
 const TapMonitorContext = createContext();
 
-// Initial tap-in data - Lecture time: 10:00 AM - 11:20 AM
-const initialTapLogs = [
-  {
-    id: 1,
-    name: "Christopher King",
-    studentNumber: "300226522",
-    walkIn: "09:52 AM", // Before 10:00 AM
-    walkOut: "11:20 AM",
-    status: "success",
-    photo: chrisPhoto,
-  },
-  {
-    id: 2,
-    name: "Denzel Shaka",
-    studentNumber: "300185848",
-    walkIn: "09:55 AM", // Before 10:00 AM
-    walkOut: "11:20 AM",
-    status: "success",
-    photo: denzelPhoto,
-  },
-  {
-    id: 3,
-    name: "Fareis Canoe",
-    studentNumber: "300299663",
-    walkIn: "09:58 AM", // Before 10:00 AM
-    walkOut: "11:20 AM",
-    status: "success",
-    photo: farisPhoto,
-  },
-  {
-    id: 4,
-    name: "Manan Dayalani",
-    studentNumber: "300256144",
-    walkIn: "09:50 AM", // Before 10:00 AM (not late, but left early)
-    walkOut: "10:45 AM", // Walked out early
-    status: "success",
-    photo: mananPhoto,
-  },
-  {
-    id: 5,
-    name: "Eknoor Goraya",
-    studentNumber: "300278785",
-    walkIn: "09:55 AM", // Before 10:00 AM
-    walkOut: "11:20 AM",
-    status: "success",
-    photo: eknoorPhoto,
-  },
-  {
-    id: 6,
-    name: "Rayane Chemsi",
-    studentNumber: "300324494",
-    walkIn: "10:15 AM", // Late arrival (after 10:00 AM)
-    walkOut: "11:20 AM",
-    status: "success",
-    photo: null, // Rayane photo not available - will show initials
-  },
-];
-
 export function TapMonitorProvider({ children }) {
-  const [tapLogs, setTapLogs] = useState(initialTapLogs);
+  const [tapLogs, setTapLogs] = useState([]);
 
-  // Rotate the tap logs every 5 seconds
+  // Fetch real attendance data from backend every 5 seconds
   useEffect(() => {
-    const interval = setInterval(() => {
-      setTapLogs((prevLogs) => {
-        // Move the first item to the end, shift everyone else up
-        const newLogs = [...prevLogs];
-        const firstItem = newLogs.shift(); // Remove first item
-        newLogs.push(firstItem); // Add it to the end
-        return newLogs;
-      });
-    }, 5000); // 5 seconds
+    const fetchTapLogs = async () => {
+      try {
+        const response = await attendanceAPI.getRecent(20);
+        const logs = response.data;
+
+        // Format logs for display
+        const formattedLogs = logs.map((log) => {
+          const timestamp = new Date(log.timestamp);
+          const walkIn = timestamp.toLocaleTimeString('en-US', { 
+            hour: '2-digit', 
+            minute: '2-digit',
+            hour12: true 
+          });
+
+          // For now, assume walkOut is 80 minutes later (typical class duration)
+          const walkOutTime = new Date(timestamp.getTime() + 80 * 60000);
+          const walkOut = walkOutTime.toLocaleTimeString('en-US', { 
+            hour: '2-digit', 
+            minute: '2-digit',
+            hour12: true 
+          });
+
+          return {
+            id: log.log_id,
+            name: log.name,
+            studentNumber: log.student_id.toString(), // Using student_id as placeholder
+            walkIn: walkIn,
+            walkOut: walkOut,
+            status: log.status === 'Present' ? 'success' : 'error',
+            photo: log.photo_path || null,
+          };
+        });
+
+        setTapLogs(formattedLogs);
+      } catch (error) {
+        console.error("Error fetching tap logs:", error);
+        // Keep existing logs on error
+      }
+    };
+
+    // Fetch immediately
+    fetchTapLogs();
+
+    // Then fetch every 5 seconds
+    const interval = setInterval(fetchTapLogs, 5000);
 
     return () => clearInterval(interval);
   }, []);
