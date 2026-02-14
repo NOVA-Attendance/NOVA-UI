@@ -29,11 +29,7 @@ import {
   Typography,
   Box,
   IconButton,
-  TextField,
-  InputAdornment,
 } from "@mui/material";
-import SearchIcon from "@mui/icons-material/Search";
-import NotificationsIcon from "@mui/icons-material/Notifications";
 import LogoutIcon from "@mui/icons-material/Logout";
 import { useAuth } from "../context/AuthContext";
 
@@ -82,31 +78,8 @@ export default function AppNavbar({ currentPage }) {
           </Typography>
         </Typography>
 
-        {/* ---------- Spacer pushes search + icon to the right ---------- */}
+        {/* ---------- Spacer pushes user info + logout to the right ---------- */}
         <Box sx={{ flexGrow: 1 }} />
-
-        {/* ---------- Search Field ---------- */}
-        <TextField
-          size="small"
-          variant="outlined"
-          placeholder="Search…"
-          sx={{
-            width: 260,
-            input: { color: "text.primary" },
-            "& .MuiOutlinedInput-root": {
-              bgcolor: "rgba(255,255,255,0.05)",             // Subtle background
-              "& fieldset": { borderColor: "rgba(255,255,255,0.1)" },
-              "&:hover fieldset": { borderColor: "#26C6DA" }, // Teal accent on hover
-            },
-          }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon fontSize="small" sx={{ color: "text.secondary" }} />
-              </InputAdornment>
-            ),
-          }}
-        />
 
         {/* ---------- User Info & Logout ---------- */}
         {user && (
@@ -114,9 +87,6 @@ export default function AppNavbar({ currentPage }) {
             {user.email} ({user.course_code})
           </Typography>
         )}
-        <IconButton color="inherit">
-          <NotificationsIcon sx={{ color: "text.secondary" }} />
-        </IconButton>
         <IconButton 
           color="inherit" 
           onClick={handleLogout} 

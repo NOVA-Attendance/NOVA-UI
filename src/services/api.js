@@ -163,3 +163,20 @@ export const verificationAPI = {
   // Verify face
   verifyFace: (studentId, photoData) => api.post("/face/verify", { student_id: studentId, photo_data: photoData }),
 };
+
+// ==================== Comments Endpoints ====================
+export const commentsAPI = {
+  // Create a comment for a photo/attendance log
+  create: (photoId, comment) => api.post("/comments", { photoId, comment }),
+  
+  // Get all comments (optional filters: log_id, student_id)
+  getAll: (logId, studentId) => api.get("/comments", { 
+    params: { 
+      ...(logId && { log_id: logId }),
+      ...(studentId && { student_id: studentId })
+    } 
+  }),
+  
+  // Get comments for a specific log
+  getByLog: (logId) => api.get(`/comments/${logId}`),
+};

@@ -19,16 +19,14 @@ export default function CommentTagger({ photoId }) {
     if (!comment.trim()) return;
 
     try {
-      // TODO: Create /comments endpoint in backend
-      // For now, this will fail gracefully
       await api.post("/comments", { photoId, comment });
       
       // Clear the textbox and show quick confirmation
       setComment("");
-      alert("Saved");
+      alert("Comment saved successfully!");
     } catch (error) {
       console.error("Error saving comment:", error);
-      alert("Failed to save comment. The comments endpoint is not yet implemented in the backend.");
+      alert(`Failed to save comment: ${error.response?.data?.error || error.message}`);
     }
   };
 

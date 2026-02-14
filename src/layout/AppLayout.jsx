@@ -44,7 +44,7 @@ export default function AppLayout({ children, currentPage, setCurrentPage }) {
         sx={{
           flexGrow: 1,           // expands main content to fill remaining space
           p: 0,                  // remove padding since pages handle their own
-          ml: { sm: "240px" },   // offset to accommodate fixed sidebar width
+          ml: 0,                 // no left margin - drawer is in flex flow
         }}
       >
         {/* Spacer ensures content begins below AppBar height */}

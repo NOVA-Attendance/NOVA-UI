@@ -4,7 +4,6 @@
 
 import { useState, useEffect } from "react";
 import {
-  Container,
   Paper,
   Typography,
   Box,
@@ -14,14 +13,13 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  AppBar,
-  Toolbar,
   Avatar,
   IconButton,
   Chip,
   Alert,
   Snackbar,
   Divider,
+  GlobalStyles,
 } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import AddIcon from "@mui/icons-material/Add";
@@ -420,44 +418,54 @@ export default function UserManagement() {
         minHeight: "100vh",
         bgcolor: "background.default",
         color: "text.primary",
+        width: "100%",
+        margin: 0,
+        padding: 0,
       }}
     >
-      <AppBar
-        position="static"
-        color="default"
-        sx={{
-          bgcolor: "background.paper",
-          borderBottom: "1px solid rgba(255,255,255,0.08)",
+      <GlobalStyles
+        styles={{
+          ".MuiContainer-root": {
+            paddingLeft: "0 !important",
+            paddingRight: "0 !important",
+            marginLeft: "0 !important",
+            marginRight: "0 !important",
+            maxWidth: "100% !important",
+            width: "100% !important",
+          },
         }}
-      >
-        <Toolbar>
-          <Avatar src={novaLogo} sx={{ width: 56, height: 56, mr: 2 }} />
-          <Box>
-            <Typography variant="h5" fontWeight={700}>
-              User Management
-            </Typography>
-            <Typography variant="body2" color="primary.main">
-              Manage users, RFID keys, faces, and comments
-            </Typography>
+      />
+      <Box sx={{ px: { xs: 2, sm: 2.5 }, py: 6, width: "100%", ml: 0 }}>
+        {/* Header Section */}
+        <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", mb: 4 }}>
+          <Box sx={{ maxWidth: "1400px", width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+              <Avatar src={novaLogo} sx={{ width: 56, height: 56 }} />
+              <Box>
+                <Typography variant="h4" fontWeight={600}>
+                  User Management
+                </Typography>
+                <Typography variant="body1" color="text.secondary">
+                  Manage users, RFID keys, faces, and comments
+                </Typography>
+              </Box>
+            </Box>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={() => setOpenAddDialog(true)}
+              sx={{
+                bgcolor: "primary.main",
+                "&:hover": { bgcolor: "primary.dark" },
+              }}
+            >
+              Add User
+            </Button>
           </Box>
-          <Box sx={{ flexGrow: 1 }} />
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => setOpenAddDialog(true)}
-            sx={{
-              bgcolor: "primary.main",
-              "&:hover": { bgcolor: "primary.dark" },
-            }}
-          >
-            Add User
-          </Button>
-        </Toolbar>
-      </AppBar>
-
-      <Container maxWidth={false} disableGutters>
-        <Box sx={{ px: { xs: 2, sm: 3 }, py: 4 }}>
-          <Paper sx={{ p: 3 }}>
+        </Box>
+        <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", mb: 8 }}>
+          <Box sx={{ maxWidth: "1400px", width: "100%" }}>
+            <Paper sx={{ p: 4, bgcolor: "background.paper", borderRadius: 3 }}>
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
               <Typography variant="h6" fontWeight={600}>
                 All Users ({filteredUsers.length})
@@ -512,8 +520,9 @@ export default function UserManagement() {
               />
             </Box>
           </Paper>
+          </Box>
         </Box>
-      </Container>
+      </Box>
 
       {/* ---------------- ADD USER DIALOG ---------------- */}
       <Dialog open={openAddDialog} onClose={() => setOpenAddDialog(false)} maxWidth="md" fullWidth>

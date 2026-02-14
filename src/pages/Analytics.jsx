@@ -44,7 +44,6 @@
 
 import { useState, useEffect } from "react";
 import {
-  Container,
   Grid,
   Paper,
   Typography,
@@ -193,10 +192,10 @@ export default function Analytics() {
           ".MuiContainer-root": {
             paddingLeft: "0 !important",
             paddingRight: "0 !important",
-          },
-          ".MuiPaper-root": {
-            backgroundColor: "#0f172a !important",
-            borderRadius: "12px !important",
+            marginLeft: "0 !important",
+            marginRight: "0 !important",
+            maxWidth: "100% !important",
+            width: "100% !important",
           },
         }}
       />
@@ -224,15 +223,23 @@ export default function Analytics() {
       </AppBar>
 
       {/* ---------------- MAIN CONTENT ---------------- */}
-      <Container maxWidth={false} disableGutters>
-        <Box sx={{ px: { xs: 2, sm: 3 }, py: 4 }}>
+      <Box sx={{ px: { xs: 2, sm: 2.5 }, py: 6, width: "100%", ml: 0 }}>
           {/* ========================================================================
               TOP ROW – 3 CHARTS (Even spacing at 100% zoom)
               ======================================================================== */}
-          <Grid container spacing={3}>
+          <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", mb: 4 }}>
+            <Grid 
+              container 
+              spacing={4} 
+              sx={{ 
+                justifyContent: "center",
+                maxWidth: "1400px",
+                width: "100%",
+              }}
+            >
             {/* Chart 1 – Attendance per Lecture */}
             <Grid item xs={12} md={4}>
-              <Paper sx={{ p: 3, height: 850, display: "flex", flexDirection: "column" }}>
+              <Paper sx={{ p: 4, bgcolor: "background.paper", borderRadius: 3, height: 850, display: "flex", flexDirection: "column" }}>
                 <Typography variant="subtitle1" gutterBottom sx={{ fontSize: "1.1rem", fontWeight: 600, mb: 2 }}>
                   Attendance per Lecture
                 </Typography>
@@ -252,7 +259,9 @@ export default function Analytics() {
             <Grid item xs={12} md={4}>
               <Paper
                 sx={{
-                  p: 3,
+                  p: 4,
+                  bgcolor: "background.paper",
+                  borderRadius: 3,
                   height: 850,
                   display: "flex",
                   flexDirection: "column",
@@ -269,7 +278,7 @@ export default function Analytics() {
 
             {/* Chart 3 – Avg Time per Student */}
             <Grid item xs={12} md={4}>
-              <Paper sx={{ p: 3, height: 850, display: "flex", flexDirection: "column" }}>
+              <Paper sx={{ p: 4, bgcolor: "background.paper", borderRadius: 3, height: 850, display: "flex", flexDirection: "column" }}>
                 <Typography variant="subtitle1" gutterBottom sx={{ fontSize: "1.1rem", fontWeight: 600, mb: 2 }}>
                   Average Time per Student (min)
                 </Typography>
@@ -284,13 +293,16 @@ export default function Analytics() {
                 </Box>
               </Paper>
             </Grid>
-          </Grid>
+            </Grid>
+          </Box>
 
           {/* ========================================================================
               TABLE – Student Attendance Overview
               ======================================================================== */}
-          <Grid item xs={12} sx={{ mt: 4 }}>
-            <Paper sx={{ p: 3 }}>
+          <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", mb: 4 }}>
+            <Box sx={{ maxWidth: "1400px", width: "100%" }}>
+              <Grid item xs={12}>
+            <Paper sx={{ p: 4, bgcolor: "background.paper", borderRadius: 3 }}>
               <Typography variant="h6" gutterBottom>
                 Student Attendance Overview
               </Typography>
@@ -355,29 +367,40 @@ export default function Analytics() {
                 </Box>
               ))}
             </Paper>
-          </Grid>
+              </Grid>
+            </Box>
+          </Box>
 
           {/* ========================================================================
               LOWER ROW – Photo + System Health
               ======================================================================== */}
-          <Grid container spacing={3} sx={{ mt: 2 }}>
+          <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", mb: 8 }}>
+            <Grid 
+              container 
+              spacing={4} 
+              sx={{ 
+                justifyContent: "center",
+                maxWidth: "1400px",
+                width: "100%",
+              }}
+            >
             <Grid item xs={12} md={6}>
-              <Paper sx={{ p: 3, height: "100%" }}>
+              <Paper sx={{ p: 4, bgcolor: "background.paper", borderRadius: 3, height: "100%", minHeight: 400 }}>
                 <RecentPhoto name={recent.name} photoUrl={recent.photoUrl} />
               </Paper>
             </Grid>
 
             <Grid item xs={12} md={6}>
-              <Paper sx={{ p: 3, height: "100%" }}>
+              <Paper sx={{ p: 4, bgcolor: "background.paper", borderRadius: 3, height: "100%", minHeight: 400 }}>
                 <SystemHealth />
                 <Box sx={{ mt: 2 }}>
                   <CommentTagger photoId={recent.id} />
                 </Box>
               </Paper>
             </Grid>
-          </Grid>
-        </Box>
-      </Container>
+            </Grid>
+          </Box>
+      </Box>
 
       {/* ---------------- FOOTER ---------------- */}
       <Box
