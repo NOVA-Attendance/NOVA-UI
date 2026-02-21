@@ -3,7 +3,7 @@
 // ----------------------------------------------------------------------------
 // Author: NOVA Team 9
 // Project: NOVA – Smart Attendance and Monitoring System
-// Course: CEG4912 - Group 9
+// Course: CEG4913 - Group 9
 // ----------------------------------------------------------------------------
 // Purpose:
 //    Welcome/introduction page that explains what NOVA is, why it's being
@@ -12,7 +12,6 @@
 
 import {
   Box,
-  Container,
   Typography,
   Grid,
   Paper,
@@ -29,12 +28,12 @@ import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 
 export default function Home() {
   const teamMembers = [
-    { name: "Christopher King", studentNumber: "300226522", email: "cking028@uottawa.ca", role: "Project Manager & Embedded Hardware" },
-    { name: "Denzel Shaka", studentNumber: "300185848", email: "dshak053@uottawa.ca", role: "Backend Developer" },
-    { name: "Eknoor Goraya", studentNumber: "300278785", email: "egora090@uottawa.ca", role: "Frontend Developer" },
-    { name: "Fareis Canoe", studentNumber: "300299663", email: "fcano068@uottawa.ca", role: "Hardware & AI Model" },
-    { name: "Manan Dayalani", studentNumber: "300256144", email: "mdaya049@uottawa.ca", role: "Frontend Developer" },
-    { name: "Rayane Chemsi", studentNumber: "300324494", email: "rchem099@uottawa.ca", role: "Backend Developer" },
+    { name: "Christopher King", studentNumber: "300226522", email: "cking028@uottawa.ca", role: "Project Manager & Embedded Hardware", linkedin: "https://www.linkedin.com/in/chriswkingg/" },
+    { name: "Denzel Shaka", studentNumber: "300185848", email: "dshak053@uottawa.ca", role: "Backend Developer", linkedin: "https://www.linkedin.com/in/denzel-shaka" },
+    { name: "Eknoor Goraya", studentNumber: "300278785", email: "egora090@uottawa.ca", role: "Frontend Developer", linkedin: "https://www.linkedin.com/in/eknoor-goraya/" },
+    { name: "Fareis Canoe", studentNumber: "300299663", email: "fcano068@uottawa.ca", role: "Hardware & AI Model", linkedin: "https://www.linkedin.com/in/fareis-canoe5249/" },
+    { name: "Manan Dayalani", studentNumber: "300256144", email: "mdaya049@uottawa.ca", role: "Frontend Developer", linkedin: "https://www.linkedin.com/in/manan-dayalani/" },
+    { name: "Rayane Chemsi", studentNumber: "300324494", email: "rchem099@uottawa.ca", role: "Backend Developer", linkedin: "https://www.linkedin.com/in/rayane-chemsi-955b75270/" },
   ];
 
   const features = [
@@ -67,6 +66,9 @@ export default function Home() {
         minHeight: "100vh",
         bgcolor: "background.default",
         color: "text.primary",
+        width: "100%",
+        margin: 0,
+        padding: 0,
       }}
     >
       <GlobalStyles
@@ -74,25 +76,20 @@ export default function Home() {
           ".MuiContainer-root": {
             paddingLeft: "0 !important",
             paddingRight: "0 !important",
+            marginLeft: "0 !important",
+            marginRight: "0 !important",
+            maxWidth: "100% !important",
+            width: "100% !important",
           },
         }}
       />
-      <Container maxWidth={false} disableGutters>
-        <Box 
-          sx={{ 
-            px: { xs: 2, sm: 3 }, 
-            py: 6,
-            maxWidth: "1400px",
-            mx: "auto",
-          }}
-        >
+      <Box sx={{ px: { xs: 2, sm: 2.5 }, py: 6, width: "100%", ml: 0 }}>
           {/* Hero Section */}
           <Box
             sx={{
               textAlign: "center",
               mb: 8,
               py: 6,
-              ml: -2, // Move a little to the left for better centering
             }}
           >
             <Avatar
@@ -129,7 +126,7 @@ export default function Home() {
               Next-gen Online Verification for Attendance
             </Typography>
             <Chip
-              label="CEG4912 - Group 9"
+              label="CEG4913 - Group 9"
               color="primary"
               sx={{ mt: 2, fontSize: "0.9rem", py: 2.5, px: 1 }}
             />
@@ -142,7 +139,6 @@ export default function Home() {
               mb: 6,
               bgcolor: "background.paper",
               borderRadius: 3,
-              ml: -2, // Move a little to the left for better centering
             }}
           >
             <Typography variant="h4" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
@@ -170,43 +166,72 @@ export default function Home() {
           </Paper>
 
           {/* Features Grid */}
-          <Typography variant="h4" fontWeight={600} gutterBottom sx={{ mb: 4, textAlign: "center", mr: 2 }}>
-            Key Features
-          </Typography>
-          <Grid container spacing={4} sx={{ mb: 8, mr: -1 }}>
-            {features.map((feature, index) => (
-              <Grid item xs={12} sm={6} md={3} key={index} sx={{ display: "flex" }}>
-                <Paper
-                  sx={{
-                    p: 4,
-                    width: "100%",
-                    height: 300, // Fixed equal height for all cards
-                    textAlign: "center",
-                    bgcolor: "background.paper",
-                    borderRadius: 3,
+          <Box sx={{ mb: 8, display: "flex", flexDirection: "column", alignItems: "center" }}>
+            <Typography variant="h4" fontWeight={600} gutterBottom sx={{ mb: 4, textAlign: "center" }}>
+              Key Features
+            </Typography>
+            <Grid 
+              container 
+              spacing={4} 
+              sx={{ 
+                justifyContent: "center",
+                maxWidth: "1400px",
+                width: "100%",
+                alignItems: "stretch", // Make all items equal height
+              }}
+            >
+              {features.map((feature, index) => (
+                <Grid 
+                  item 
+                  xs={12} 
+                  sm={6} 
+                  md={3} 
+                  key={index} 
+                  sx={{ 
                     display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    transition: "transform 0.3s ease, box-shadow 0.3s ease",
-                    "&:hover": {
-                      transform: "translateY(-5px)",
-                      boxShadow: "0 8px 24px rgba(38,198,218,0.2)",
-                    },
+                    minWidth: 0, // Prevent overflow
+                    width: "100%", // Ensure equal width
                   }}
                 >
-                  <Box>
-                    <Box sx={{ mb: 2, display: "flex", justifyContent: "center" }}>{feature.icon}</Box>
-                    <Typography variant="h6" fontWeight={600} gutterBottom>
+                  <Paper
+                    sx={{
+                      p: 4,
+                      width: "100%",
+                      height: "100%",
+                      textAlign: "center",
+                      bgcolor: "background.paper",
+                      borderRadius: 3,
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "flex-start",
+                      transition: "transform 0.3s ease, box-shadow 0.3s ease",
+                      "&:hover": {
+                        transform: "translateY(-5px)",
+                        boxShadow: "0 8px 24px rgba(38,198,218,0.2)",
+                      },
+                    }}
+                  >
+                    <Box sx={{ mb: 2, display: "flex", justifyContent: "center" }}>
+                      {feature.icon}
+                    </Box>
+                    <Typography variant="h6" fontWeight={600} gutterBottom sx={{ mb: 2 }}>
                       {feature.title}
                     </Typography>
-                  </Box>
-                  <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.7 }}>
-                    {feature.description}
-                  </Typography>
-                </Paper>
-              </Grid>
-            ))}
-          </Grid>
+                    <Typography 
+                      variant="body2" 
+                      color="text.secondary" 
+                      sx={{ 
+                        lineHeight: 1.7,
+                        flex: 1,
+                      }}
+                    >
+                      {feature.description}
+                    </Typography>
+                  </Paper>
+                </Grid>
+              ))}
+            </Grid>
+          </Box>
 
           {/* Team Section */}
           <Paper
@@ -214,32 +239,37 @@ export default function Home() {
               p: 5,
               bgcolor: "background.paper",
               borderRadius: 3,
-              ml: -2, // Move a little to the left for consistency
             }}
           >
             <Typography variant="h4" fontWeight={600} gutterBottom sx={{ mb: 4, textAlign: "center" }}>
               Developed By Group 9
             </Typography>
             <Typography variant="body1" color="text.secondary" paragraph sx={{ textAlign: "center", mb: 5 }}>
-              University of Ottawa - CEG4912 Capstone Project
+              University of Ottawa - CEG4913 Capstone Project
             </Typography>
-            <Grid container spacing={3}>
+            <Grid container spacing={3} sx={{ justifyContent: "center" }}>
               {teamMembers.map((member, index) => (
-                <Grid item xs={12} sm={6} md={4} key={index}>
+                <Grid item xs={12} sm={6} md={2} key={index}>
                   <Paper
+                    onClick={() => window.open(member.linkedin, "_blank", "noopener,noreferrer")}
                     sx={{
                       p: 3,
                       bgcolor: "rgba(38,198,218,0.05)",
                       borderRadius: 2,
                       border: "1px solid rgba(38,198,218,0.2)",
                       height: "100%",
+                      cursor: "pointer",
+                      transition: "all 0.3s ease",
+                      "&:hover": {
+                        transform: "translateY(-5px)",
+                        boxShadow: "0 8px 24px rgba(38,198,218,0.3)",
+                        borderColor: "rgba(38,198,218,0.5)",
+                        bgcolor: "rgba(38,198,218,0.1)",
+                      },
                     }}
                   >
                     <Typography variant="h6" fontWeight={600} gutterBottom>
                       {member.name}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" gutterBottom>
-                      {member.studentNumber}
                     </Typography>
                     <Typography variant="body2" color="primary.main" sx={{ mb: 1, wordBreak: "break-word" }}>
                       {member.email}
@@ -270,7 +300,6 @@ export default function Home() {
             </Typography>
           </Box>
         </Box>
-      </Container>
     </Box>
   );
 }

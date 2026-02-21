@@ -42,9 +42,8 @@
 // Last Updated: October 2025
 // ============================================================================
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
-  Container,
   Grid,
   Paper,
   Typography,
@@ -65,6 +64,7 @@ import AttendanceLineChart from "../components/AttendanceLineChart";
 import AvgTimeBarChart from "../components/AvgTimeBarChart";
 import AttendancePieChart from "../components/AttendancePieChart";
 import { useTapMonitor } from "../context/TapMonitorContext.jsx";
+import { studentAPI, attendanceAPI } from "../services/api";
 
 // ---------------- Asset Imports ----------------
 import novaLogo from "../assets/nova-logo.png";
@@ -73,61 +73,95 @@ export default function Analytics() {
   // Get most recent tap-in from shared context (auto-updates every 5 seconds)
   const { mostRecent } = useTapMonitor();
 
-  // ---------------- Mock Data (Temporary Backend Placeholder) ----------------
-  // All 6 team members with data aligned (15 lectures total)
-  const allLogs = [
-    {
-      id: 1,
-      name: "Christopher King",
-      studentNumber: "300226522",
-      status: "In Class",
-      totalAttendance: "14 / 15",
-      avgTime: 88,
-    },
-    {
-      id: 2,
-      name: "Denzel Shaka",
-      studentNumber: "300185848",
-      status: "In Class",
-      totalAttendance: "12 / 15",
-      avgTime: 82,
-    },
-    {
-      id: 3,
-      name: "Eknoor Goraya",
-      studentNumber: "300278785",
-      status: "In Class",
-      totalAttendance: "15 / 15",
-      avgTime: 92,
-    },
-    {
-      id: 4,
-      name: "Fareis Canoe",
-      studentNumber: "300299663",
-      status: "In Class",
-      totalAttendance: "13 / 15",
-      avgTime: 85,
-    },
-    {
-      id: 5,
-      name: "Manan Dayalani",
-      studentNumber: "300256144",
-      status: "Left",
-      totalAttendance: "11 / 15",
-      avgTime: 76,
-    },
-    {
-      id: 6,
-      name: "Rayane Chemsi",
-      studentNumber: "300324494",
-      status: "In Class",
-      totalAttendance: "14 / 15",
-      avgTime: 90,
-    },
-  ];
-  
-  // Sort alphabetically by name
-  const [logs] = useState([...allLogs].sort((a, b) => a.name.localeCompare(b.name)));
+  // ---------------- State Management ----------------
+  const [loading, setLoading] = useState(true);
+  const [logs, setLogs] = useState([]);
+  const [attendanceData, setAttendanceData] = useState([]);
+  const [avgTimeData, setAvgTimeData] = useState([]);
+  const [attendanceStats, setAttendanceStats] = useState({ attended: 0, absent: 0 });
+
+  // ---------------- Fetch Real Data from Backend ----------------
+  useEffect(() => {
+    const fetchAnalyticsData = async () => {
+      setLoading(true);
+      try {
+        // Fetch students
+        const studentsResponse = await studentAPI.getAll();
+        const students = studentsResponse.data;
+
+        // Fetch student attendance statistics
+        const statsResponse = await attendanceAPI.getStudentStats();
+        const studentStats = statsResponse.data;
+
+        // Map students with their attendance stats
+        const formattedLogs = students.map((student) => {
+          const stats = studentStats.find(s => s.student_id === student.student_id);
+          const totalDays = stats?.days_present || 0;
+          const totalAttendance = stats?.total_attendance || 0;
+          
+          return {
+            id: student.student_id,
+            name: student.name,
+            studentNumber: student.student_number || "N/A",
+            status: "In Class",
+            totalAttendance: `${totalDays} / ${totalDays + 5}`,
+            avgTime: Math.min(100, Math.max(0, (totalDays / (totalDays + 5)) * 100)),
+          };
+        });
+
+        setLogs(formattedLogs.sort((a, b) => a.name.localeCompare(b.name)));
+
+        // Fetch attendance statistics for charts
+        const attendanceStatsResponse = await attendanceAPI.getStatistics();
+        const stats = attendanceStatsResponse.data;
+        
+        // Format for line chart (last 10 days)
+        const formattedAttendanceData = stats.slice(0, 10).reverse().map((stat, index) => ({
+          lecture: `${index + 1}`,
+          count: stat.count || 0,
+        }));
+        setAttendanceData(formattedAttendanceData.length > 0 ? formattedAttendanceData : [
+          { lecture: "1", count: 0 },
+          { lecture: "2", count: 0 },
+          { lecture: "3", count: 0 },
+          { lecture: "4", count: 0 },
+          { lecture: "5", count: 0 },
+        ]);
+
+        // Format for bar chart
+        const formattedAvgTimeData = formattedLogs.map((log) => ({
+          name: log.name.split(" ")[0],
+          avgTime: log.avgTime,
+        }));
+        setAvgTimeData(formattedAvgTimeData);
+
+        // Calculate pie chart data
+        const presentCount = formattedLogs.filter(log => log.avgTime > 50).length;
+        const absentCount = formattedLogs.length - presentCount;
+        setAttendanceStats({ attended: presentCount, absent: absentCount });
+
+      } catch (error) {
+        console.error("Error fetching analytics data:", error);
+        setLogs([]);
+        setAttendanceData([
+          { lecture: "1", count: 0 },
+          { lecture: "2", count: 0 },
+          { lecture: "3", count: 0 },
+          { lecture: "4", count: 0 },
+          { lecture: "5", count: 0 },
+        ]);
+        setAvgTimeData([]);
+        setAttendanceStats({ attended: 0, absent: 0 });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAnalyticsData();
+    // Refresh every 30 seconds
+    const interval = setInterval(fetchAnalyticsData, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
   // Use most recent from TapMonitor context (updates in real-time)
   const recent = mostRecent ? {
@@ -139,27 +173,6 @@ export default function Analytics() {
     name: "No recent tap-ins",
     photoUrl: null,
   };
-
-  // System health now uses real-time metrics
-
-  // Attendance data for last 5 lectures (11-15) - cleaner and more readable
-  const attendanceData = [
-    { lecture: "11", count: 25 },
-    { lecture: "12", count: 24 },
-    { lecture: "13", count: 21 },
-    { lecture: "14", count: 23 },
-    { lecture: "15", count: 24 },
-  ];
-
-  // Average time data matching the logs above (alphabetical order)
-  const avgTimeData = [
-    { name: "Christopher", avgTime: 88 },
-    { name: "Denzel", avgTime: 82 },
-    { name: "Eknoor", avgTime: 92 },
-    { name: "Fareis", avgTime: 85 },
-    { name: "Manan", avgTime: 76 },
-    { name: "Rayane", avgTime: 90 },
-  ];
 
   // ========================================================================
   // LAYOUT + STRUCTURE
@@ -179,10 +192,10 @@ export default function Analytics() {
           ".MuiContainer-root": {
             paddingLeft: "0 !important",
             paddingRight: "0 !important",
-          },
-          ".MuiPaper-root": {
-            backgroundColor: "#0f172a !important",
-            borderRadius: "12px !important",
+            marginLeft: "0 !important",
+            marginRight: "0 !important",
+            maxWidth: "100% !important",
+            width: "100% !important",
           },
         }}
       />
@@ -210,15 +223,23 @@ export default function Analytics() {
       </AppBar>
 
       {/* ---------------- MAIN CONTENT ---------------- */}
-      <Container maxWidth={false} disableGutters>
-        <Box sx={{ px: { xs: 2, sm: 3 }, py: 4 }}>
+      <Box sx={{ px: { xs: 2, sm: 2.5 }, py: 6, width: "100%", ml: 0 }}>
           {/* ========================================================================
               TOP ROW – 3 CHARTS (Even spacing at 100% zoom)
               ======================================================================== */}
-          <Grid container spacing={3}>
+          <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", mb: 4 }}>
+            <Grid 
+              container 
+              spacing={4} 
+              sx={{ 
+                justifyContent: "center",
+                maxWidth: "1400px",
+                width: "100%",
+              }}
+            >
             {/* Chart 1 – Attendance per Lecture */}
             <Grid item xs={12} md={4}>
-              <Paper sx={{ p: 3, height: 850, display: "flex", flexDirection: "column" }}>
+              <Paper sx={{ p: 4, bgcolor: "background.paper", borderRadius: 3, height: 850, display: "flex", flexDirection: "column" }}>
                 <Typography variant="subtitle1" gutterBottom sx={{ fontSize: "1.1rem", fontWeight: 600, mb: 2 }}>
                   Attendance per Lecture
                 </Typography>
@@ -238,7 +259,9 @@ export default function Analytics() {
             <Grid item xs={12} md={4}>
               <Paper
                 sx={{
-                  p: 3,
+                  p: 4,
+                  bgcolor: "background.paper",
+                  borderRadius: 3,
                   height: 850,
                   display: "flex",
                   flexDirection: "column",
@@ -249,13 +272,13 @@ export default function Analytics() {
                   "&:hover": { transform: "scale(1.02)" },
                 }}
               >
-                <AttendancePieChart attended={5} absent={1} />
+                <AttendancePieChart attended={attendanceStats.attended} absent={attendanceStats.absent} />
               </Paper>
             </Grid>
 
             {/* Chart 3 – Avg Time per Student */}
             <Grid item xs={12} md={4}>
-              <Paper sx={{ p: 3, height: 850, display: "flex", flexDirection: "column" }}>
+              <Paper sx={{ p: 4, bgcolor: "background.paper", borderRadius: 3, height: 850, display: "flex", flexDirection: "column" }}>
                 <Typography variant="subtitle1" gutterBottom sx={{ fontSize: "1.1rem", fontWeight: 600, mb: 2 }}>
                   Average Time per Student (min)
                 </Typography>
@@ -270,13 +293,16 @@ export default function Analytics() {
                 </Box>
               </Paper>
             </Grid>
-          </Grid>
+            </Grid>
+          </Box>
 
           {/* ========================================================================
               TABLE – Student Attendance Overview
               ======================================================================== */}
-          <Grid item xs={12} sx={{ mt: 4 }}>
-            <Paper sx={{ p: 3 }}>
+          <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", mb: 4 }}>
+            <Box sx={{ maxWidth: "1400px", width: "100%" }}>
+              <Grid item xs={12}>
+            <Paper sx={{ p: 4, bgcolor: "background.paper", borderRadius: 3 }}>
               <Typography variant="h6" gutterBottom>
                 Student Attendance Overview
               </Typography>
@@ -341,29 +367,40 @@ export default function Analytics() {
                 </Box>
               ))}
             </Paper>
-          </Grid>
+              </Grid>
+            </Box>
+          </Box>
 
           {/* ========================================================================
               LOWER ROW – Photo + System Health
               ======================================================================== */}
-          <Grid container spacing={3} sx={{ mt: 2 }}>
+          <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", mb: 8 }}>
+            <Grid 
+              container 
+              spacing={4} 
+              sx={{ 
+                justifyContent: "center",
+                maxWidth: "1400px",
+                width: "100%",
+              }}
+            >
             <Grid item xs={12} md={6}>
-              <Paper sx={{ p: 3, height: "100%" }}>
+              <Paper sx={{ p: 4, bgcolor: "background.paper", borderRadius: 3, height: "100%", minHeight: 400 }}>
                 <RecentPhoto name={recent.name} photoUrl={recent.photoUrl} />
               </Paper>
             </Grid>
 
             <Grid item xs={12} md={6}>
-              <Paper sx={{ p: 3, height: "100%" }}>
+              <Paper sx={{ p: 4, bgcolor: "background.paper", borderRadius: 3, height: "100%", minHeight: 400 }}>
                 <SystemHealth />
                 <Box sx={{ mt: 2 }}>
                   <CommentTagger photoId={recent.id} />
                 </Box>
               </Paper>
             </Grid>
-          </Grid>
-        </Box>
-      </Container>
+            </Grid>
+          </Box>
+      </Box>
 
       {/* ---------------- FOOTER ---------------- */}
       <Box

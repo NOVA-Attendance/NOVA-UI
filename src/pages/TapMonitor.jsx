@@ -27,7 +27,6 @@ import {
   Divider,
   Chip,
   Stack,
-  Container,
   GlobalStyles,
 } from "@mui/material";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
@@ -45,45 +44,60 @@ export default function TapMonitor() {
       sx={{
         flexGrow: 1,
         minHeight: "100vh",
-        bgcolor: "#0B1220", // Match Dashboard blue background
+        bgcolor: "background.default",
         color: "text.primary",
+        width: "100%",
+        margin: 0,
+        padding: 0,
       }}
     >
-      {/* Global Styles to ensure consistent background */}
       <GlobalStyles
         styles={{
           ".MuiContainer-root": {
             paddingLeft: "0 !important",
             paddingRight: "0 !important",
-          },
-          ".MuiPaper-root": {
-            backgroundColor: "#0f172a !important",
-            borderRadius: "12px !important",
+            marginLeft: "0 !important",
+            marginRight: "0 !important",
+            maxWidth: "100% !important",
+            width: "100% !important",
           },
         }}
       />
-      <Container maxWidth={false} disableGutters>
-        <Box sx={{ px: { xs: 2, sm: 4 }, py: 4, bgcolor: "#0B1220", maxWidth: "100%" }}>
+      <Box sx={{ px: { xs: 2, sm: 2.5 }, py: 6, width: "100%", ml: 0 }}>
           {/* Header */}
-          <Box sx={{ mb: 3 }}>
-            <Typography variant="h4" fontWeight={700} gutterBottom>
+          <Box sx={{ mb: 4, textAlign: "center" }}>
+            <Typography variant="h4" fontWeight={600} gutterBottom>
               Tap Monitor
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body1" color="text.secondary" sx={{ mb: 2 }}>
               Live monitoring of student tap-ins during class session
             </Typography>
-            <Typography variant="body2" color="primary.main" sx={{ mt: 1, fontWeight: 600 }}>
-              Lecture Time: 10:00 AM - 11:20 AM
-            </Typography>
+            <Chip
+              label="Lecture Time: 10:00 AM - 11:20 AM"
+              color="primary"
+              sx={{ fontSize: "0.9rem", py: 2, px: 2 }}
+            />
           </Box>
 
-          <Grid container spacing={3} sx={{ height: "calc(100vh - 160px)", mb: 0 }}>
-            {/* Left Column - Recent Tap-In Display */}
-            <Grid item xs={12} md={6}>
+          <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", mb: 8 }}>
+            <Grid 
+              container 
+              spacing={4} 
+              sx={{ 
+                justifyContent: "center",
+                maxWidth: "1400px",
+                width: "100%",
+              }}
+            >
+              {/* Left Column - Recent Tap-In Display */}
+              <Grid item xs={12} md={6}>
               <Paper
                 sx={{
-                  p: 4,
+                  p: 5,
+                  bgcolor: "background.paper",
+                  borderRadius: 3,
                   height: "100%",
+                  minHeight: 500,
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "center",
@@ -162,8 +176,11 @@ export default function TapMonitor() {
             <Grid item xs={12} md={6}>
               <Paper
                 sx={{
-                  p: 3,
+                  p: 4,
+                  bgcolor: "background.paper",
+                  borderRadius: 3,
                   height: "100%",
+                  minHeight: 500,
                   display: "flex",
                   flexDirection: "column",
                 }}
@@ -281,9 +298,9 @@ export default function TapMonitor() {
                 </Box>
               </Paper>
             </Grid>
-          </Grid>
-        </Box>
-      </Container>
+            </Grid>
+          </Box>
+      </Box>
     </Box>
   );
 }

@@ -18,12 +18,16 @@ export default function CommentTagger({ photoId }) {
     // Ignore empty strings
     if (!comment.trim()) return;
 
-    // POST comment + associated photo ID to the backend
-    await api.post("/api/comments", { photoId, comment });
-
-    // Clear the textbox and show quick confirmation
-    setComment("");
-    alert("Saved");
+    try {
+      await api.post("/comments", { photoId, comment });
+      
+      // Clear the textbox and show quick confirmation
+      setComment("");
+      alert("Comment saved successfully!");
+    } catch (error) {
+      console.error("Error saving comment:", error);
+      alert(`Failed to save comment: ${error.response?.data?.error || error.message}`);
+    }
   };
 
   return (

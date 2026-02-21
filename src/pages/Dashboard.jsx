@@ -42,7 +42,7 @@
 // Last Updated: October 2025
 // ============================================================================
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Container,
   Grid,
@@ -65,6 +65,7 @@ import AttendanceLineChart from "../components/AttendanceLineChart";
 import AvgTimeBarChart from "../components/AvgTimeBarChart";
 import AttendancePieChart from "../components/AttendancePieChart";
 import { useTapMonitor } from "../context/TapMonitorContext.jsx";
+import { studentAPI, attendanceAPI } from "../services/api";
 
 // ---------------- Asset Imports ----------------
 import novaLogo from "../assets/nova-logo.png";
@@ -73,61 +74,96 @@ export default function Dashboard() {
   // Get most recent tap-in from shared context (auto-updates every 5 seconds)
   const { mostRecent } = useTapMonitor();
 
-  // ---------------- Mock Data (Temporary Backend Placeholder) ----------------
-  // All 6 team members with data aligned (15 lectures total)
-  const allLogs = [
-    {
-      id: 1,
-      name: "Christopher King",
-      studentNumber: "300226522",
-      status: "In Class",
-      totalAttendance: "14 / 15",
-      avgTime: 88,
-    },
-    {
-      id: 2,
-      name: "Denzel Shaka",
-      studentNumber: "300185848",
-      status: "In Class",
-      totalAttendance: "12 / 15",
-      avgTime: 82,
-    },
-    {
-      id: 3,
-      name: "Eknoor Goraya",
-      studentNumber: "300278785",
-      status: "In Class",
-      totalAttendance: "15 / 15",
-      avgTime: 92,
-    },
-    {
-      id: 4,
-      name: "Fareis Canoe",
-      studentNumber: "300299663",
-      status: "In Class",
-      totalAttendance: "13 / 15",
-      avgTime: 85,
-    },
-    {
-      id: 5,
-      name: "Manan Dayalani",
-      studentNumber: "300256144",
-      status: "Left",
-      totalAttendance: "11 / 15",
-      avgTime: 76,
-    },
-    {
-      id: 6,
-      name: "Rayane Chemsi",
-      studentNumber: "300324494",
-      status: "In Class",
-      totalAttendance: "14 / 15",
-      avgTime: 90,
-    },
-  ];
-  
-  // Sort alphabetically by name
-  const [logs] = useState([...allLogs].sort((a, b) => a.name.localeCompare(b.name)));
+  // ---------------- State Management ----------------
+  const [loading, setLoading] = useState(true);
+  const [logs, setLogs] = useState([]);
+  const [attendanceData, setAttendanceData] = useState([]);
+  const [avgTimeData, setAvgTimeData] = useState([]);
+  const [attendanceStats, setAttendanceStats] = useState({ attended: 0, absent: 0 });
+
+  // ---------------- Fetch Real Data from Backend ----------------
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      setLoading(true);
+      try {
+        // Fetch students
+        const studentsResponse = await studentAPI.getAll();
+        const students = studentsResponse.data;
+
+        // Fetch student attendance statistics
+        const statsResponse = await attendanceAPI.getStudentStats();
+        const studentStats = statsResponse.data;
+
+        // Map students with their attendance stats
+        const formattedLogs = students.map((student) => {
+          const stats = studentStats.find(s => s.student_id === student.student_id);
+          const totalDays = stats?.days_present || 0;
+          const totalAttendance = stats?.total_attendance || 0;
+          
+          return {
+            id: student.student_id,
+            name: student.name,
+            studentNumber: student.student_number || "N/A",
+            status: "In Class", // Could be calculated from recent attendance
+            totalAttendance: `${totalDays} / ${totalDays + 5}`, // Simplified for now
+            avgTime: Math.min(100, Math.max(0, (totalDays / (totalDays + 5)) * 100)), // Percentage
+          };
+        });
+
+        setLogs(formattedLogs.sort((a, b) => a.name.localeCompare(b.name)));
+
+        // Fetch attendance statistics for charts
+        const attendanceStatsResponse = await attendanceAPI.getStatistics();
+        const stats = attendanceStatsResponse.data;
+        
+        // Format for line chart (last 10 days)
+        const formattedAttendanceData = stats.slice(0, 10).reverse().map((stat, index) => ({
+          lecture: `${index + 1}`,
+          count: stat.count || 0,
+        }));
+        setAttendanceData(formattedAttendanceData.length > 0 ? formattedAttendanceData : [
+          { lecture: "1", count: 0 },
+          { lecture: "2", count: 0 },
+          { lecture: "3", count: 0 },
+          { lecture: "4", count: 0 },
+          { lecture: "5", count: 0 },
+        ]);
+
+        // Format for bar chart (student attendance percentages)
+        const formattedAvgTimeData = formattedLogs.map((log) => ({
+          name: log.name.split(" ")[0], // First name only
+          avgTime: log.avgTime,
+        }));
+        setAvgTimeData(formattedAvgTimeData);
+
+        // Calculate pie chart data
+        const presentCount = formattedLogs.filter(log => log.avgTime > 50).length;
+        const absentCount = formattedLogs.length - presentCount;
+        setAttendanceStats({ attended: presentCount, absent: absentCount });
+
+      } catch (error) {
+        console.error("Error fetching dashboard data:", error);
+        // Fallback to empty data
+        setLogs([]);
+        setAttendanceData([
+          { lecture: "1", count: 0 },
+          { lecture: "2", count: 0 },
+          { lecture: "3", count: 0 },
+          { lecture: "4", count: 0 },
+          { lecture: "5", count: 0 },
+        ]);
+        setAvgTimeData([]);
+        setAttendanceStats({ attended: 0, absent: 0 });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDashboardData();
+    // Refresh every 30 seconds
+    const interval = setInterval(fetchDashboardData, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
   // Use most recent from TapMonitor context (updates in real-time)
   const recent = mostRecent ? {
@@ -139,27 +175,6 @@ export default function Dashboard() {
     name: "No recent tap-ins",
     photoUrl: null,
   };
-
-  // System health now uses real-time metrics
-
-  // Attendance data for last 5 lectures (11-15) - cleaner and more readable
-  const attendanceData = [
-    { lecture: "11", count: 25 },
-    { lecture: "12", count: 24 },
-    { lecture: "13", count: 21 },
-    { lecture: "14", count: 23 },
-    { lecture: "15", count: 24 },
-  ];
-
-  // Average time data matching the logs above (alphabetical order)
-  const avgTimeData = [
-    { name: "Christopher", avgTime: 88 },
-    { name: "Denzel", avgTime: 82 },
-    { name: "Eknoor", avgTime: 92 },
-    { name: "Fareis", avgTime: 85 },
-    { name: "Manan", avgTime: 76 },
-    { name: "Rayane", avgTime: 90 },
-  ];
 
   // ========================================================================
   // LAYOUT + STRUCTURE
@@ -249,7 +264,7 @@ export default function Dashboard() {
                   "&:hover": { transform: "scale(1.02)" },
                 }}
               >
-                <AttendancePieChart attended={5} absent={1} />
+                <AttendancePieChart attended={attendanceStats.attended} absent={attendanceStats.absent} />
               </Paper>
             </Grid>
 

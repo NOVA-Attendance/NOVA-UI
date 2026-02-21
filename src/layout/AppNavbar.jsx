@@ -29,16 +29,33 @@ import {
   Typography,
   Box,
   IconButton,
-  TextField,
-  InputAdornment,
 } from "@mui/material";
-import SearchIcon from "@mui/icons-material/Search";
-import NotificationsIcon from "@mui/icons-material/Notifications";
+import LogoutIcon from "@mui/icons-material/Logout";
+import { useAuth } from "../context/AuthContext";
 
 // ---------- Sidebar width constant for layout alignment ----------
 const drawerWidth = 240;
 
 export default function AppNavbar({ currentPage }) {
+  const { user, logout } = useAuth();
+
+  const handleLogout = () => {
+    if (window.confirm("Are you sure you want to log out?")) {
+      logout();
+      // Force navigation to login page
+      window.location.hash = "#login";
+      // Force a small delay to ensure state updates, then reload if needed
+      setTimeout(() => {
+        // Check if we're still authenticated (shouldn't be)
+        const savedUser = localStorage.getItem('nova_user');
+        if (!savedUser) {
+          // Clear any remaining state and force show login
+          window.location.hash = "#login";
+        }
+      }, 100);
+    }
+  };
+
   return (
     // ---------- Fixed App Bar aligned with sidebar ----------
     <AppBar
@@ -61,35 +78,28 @@ export default function AppNavbar({ currentPage }) {
           </Typography>
         </Typography>
 
-        {/* ---------- Spacer pushes search + icon to the right ---------- */}
+        {/* ---------- Spacer pushes user info + logout to the right ---------- */}
         <Box sx={{ flexGrow: 1 }} />
 
-        {/* ---------- Search Field ---------- */}
-        <TextField
-          size="small"
-          variant="outlined"
-          placeholder="Search…"
-          sx={{
-            width: 260,
-            input: { color: "text.primary" },
-            "& .MuiOutlinedInput-root": {
-              bgcolor: "rgba(255,255,255,0.05)",             // Subtle background
-              "& fieldset": { borderColor: "rgba(255,255,255,0.1)" },
-              "&:hover fieldset": { borderColor: "#26C6DA" }, // Teal accent on hover
+        {/* ---------- User Info & Logout ---------- */}
+        {user && (
+          <Typography variant="body2" color="text.secondary" sx={{ mr: 1 }}>
+            {user.email} ({user.course_code})
+          </Typography>
+        )}
+        <IconButton 
+          color="inherit" 
+          onClick={handleLogout} 
+          title="Logout"
+          sx={{ 
+            '&:hover': { 
+              bgcolor: 'rgba(255, 0, 0, 0.1)',
+              '& svg': { color: '#ff4444' }
             },
+            transition: 'all 0.2s'
           }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon fontSize="small" sx={{ color: "text.secondary" }} />
-              </InputAdornment>
-            ),
-          }}
-        />
-
-        {/* ---------- Notification Icon ---------- */}
-        <IconButton color="inherit">
-          <NotificationsIcon sx={{ color: "text.secondary" }} />
+        >
+          <LogoutIcon sx={{ color: "text.secondary" }} />
         </IconButton>
       </Toolbar>
     </AppBar>
