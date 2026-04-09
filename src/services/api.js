@@ -162,6 +162,10 @@ export const verificationAPI = {
   
   // Verify face
   verifyFace: (studentId, photoData) => api.post("/face/verify", { student_id: studentId, photo_data: photoData }),
+
+  // Enroll face embedding for a student (DeepFace runs on backend)
+  // Body: { student_id, image_base64 } OR { rfid_id, image_base64 }
+  enrollFace: (payload) => api.post("/face/enroll", payload),
 };
 
 // ==================== Comments Endpoints ====================

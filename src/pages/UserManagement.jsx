@@ -30,7 +30,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import SearchIcon from "@mui/icons-material/Search";
 import novaLogo from "../assets/nova-logo.png";
-import { studentAPI } from "../services/api";
+import { studentAPI, verificationAPI } from "../services/api";
 
 export default function UserManagement() {
   // ---------------- State Management ----------------
@@ -178,6 +178,21 @@ export default function UserManagement() {
   }, []);
 
   // ---------------- Handle Add User (Sent to Python) ----------------
+  const fileToBase64 = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Failed to read image file"));
+      reader.onload = () => {
+        const result = reader.result;
+        if (typeof result !== "string") return reject(new Error("Invalid FileReader result"));
+        // result is like: "data:image/png;base64,AAAA..."
+        const commaIdx = result.indexOf(",");
+        if (commaIdx === -1) return reject(new Error("Invalid data URL"));
+        resolve(result.slice(commaIdx + 1));
+      };
+      reader.readAsDataURL(file);
+    });
+
   const handleAddUser = async () => {
     if (!newUser.name || !newUser.name.trim()) {
       setSnackbar({
@@ -193,12 +208,28 @@ export default function UserManagement() {
       const response = await studentAPI.create({
         name: newUser.name,
         rfid_tag: newUser.rfidKey || undefined, // Backend will generate if not provided
-        photo_path: newUser.faceImage ? "uploaded/path/image.jpg" : null
-        // Note: student_number and email are not in the database schema yet
-        // They can be added later if needed
+        // photo_path is just metadata for the UI; the actual embedding is stored by calling /face/enroll.
+        photo_path: newUser.faceImage ? (newUser.faceImage.name || "uploaded") : null,
+        student_number: newUser.studentNumber || undefined,
+        email: newUser.email || undefined,
       });
 
-      setSnackbar({ open: true, message: "User added successfully!", severity: "success" });
+      const createdStudentId = response?.data?.student_id;
+      if (newUser.faceImage && createdStudentId) {
+        const imageBase64 = await fileToBase64(newUser.faceImage);
+        await verificationAPI.enrollFace({
+          student_id: createdStudentId,
+          image_base64: imageBase64,
+        });
+      }
+
+      setSnackbar({
+        open: true,
+        message: newUser.faceImage
+          ? "User added and face enrolled successfully!"
+          : "User added successfully!",
+        severity: "success",
+      });
       setOpenAddDialog(false);
       setNewUser({
         name: "",
@@ -225,7 +256,10 @@ export default function UserManagement() {
       setUsers(formattedUsers);
     } catch (error) {
       console.error("Error adding user:", error);
-      const errorMessage = error.response?.data?.error || "Failed to add user";
+      const errorMessage =
+        error.userMessage ||
+        error.response?.data?.error ||
+        "Failed to add user (or enroll face)";
       setSnackbar({ open: true, message: errorMessage, severity: "error" });
     } finally {
       setLoading(false);
